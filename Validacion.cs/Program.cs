@@ -1,319 +1,226 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 
 namespace MesaDePartes
 {
     public static class Program
     {
+        private const string FUNCIONARIO = "(funcionario responsable por definir)";
+
         public static void Main(string[] args)
         {
-            Console.OutputEncoding = System.Text.Encoding.UTF8;
-
-            Persistencia.CargarExpedientes();
-            ControlarMenu();
-        }
-        static void ControlarMenu()
-        {
-            int op;
-
-            do
+            Console.OutputEncoding = Encoding.UTF8;
+            Console.OutputEncoding = Encoding.UTF8;
+            if (args.Length > 0 && args[0] == "--pruebas")
+                if (args.Length > 0 && args[0] == "--pruebas")
             {
-                Console.WriteLine("");
-                Colores.Titulo("MESA DE PARTES DIGITAL - MUNICIPALIDAD DE COMAS");
-                Colores.Texto("1. Presentar una solicitud");
-                Colores.Texto("2. Consultar mi expediente por código");
-                Colores.Texto("3. Ver todos mis expedientes por DNI");
-                Colores.Texto("4. Listar expedientes ordenados por apellidos y nombres");
-                Colores.Texto("5. Salir");
-                Colores.Texto("Seleccione una opción:");
-                if (!int.TryParse(Console.ReadLine(), out op))
-                {
-                    op = 0;
-                }
-                switch (op)
-                {
-                    case 1:
-                        RegistrarSolicitud();
-                        break;
-                    case 2:
-                        ConsultarExpediente();
-                        break;
-                    case 3:
-                        VerExpedientesPorDni();
-                        break;
-                    case 4:
-                        ListarOrdenados();
-                        break;
-                    case 5:
-                        Colores.Exito("Gracias por utilizar la Mesa de Partes Digital.");
-                        break;
-                    default:
-                        Colores.Error("Opción no válida. Seleccione del 1 al 5.");
-                        break;
-                }
-            } while (op != 5);
-        }
-        static string LeerTextoNoVacio(string mensaje)
-        {
-            string valor;
-
-            do
-            {
-                Colores.Texto(mensaje);
-                valor = Console.ReadLine();
-                if (valor.Length == 0)
-                {
-                    Colores.Error("Este dato no puede quedar vacío.");
-                }
-            } while (valor.Length <= 0);
-            return valor;
-        }
-        static string LeerDependencia()
-        {
-            string[] dependencias = {
-                "Oficina de Atención al Ciudadano, Trámite Documentario y Archivo",
-                "Gerencia de Administración Tributaria",
-                "Gerencia de Gestión Territorial y Desarrollo Económico",
-                "Subgerencia de Obras Privadas y Catastro",
-                "Subgerencia de Gestión del Riesgo de Desastres"
-            };
-            int i, opcion;
-
-            for (i = 0; i < dependencias.Length; i++)
-            {
-                Colores.Texto((i + 1) + ". " + dependencias[i]);
+                Pruebas.Ejecutar();
+                return;
             }
-            do
-            {
-                Colores.Texto("Seleccione una opción del 1 al 5:");
-                if (!int.TryParse(Console.ReadLine(), out opcion))
-                {
-                    opcion = 0;
-                }
-                if (opcion < 1 || opcion > 5)
-                {
-                    Colores.Error("Opción no válida.");
-                }
-            } while (opcion < 1 || opcion > 5);
-            return dependencias[opcion - 1];
-        }
-        static void RegistrarSolicitud()
-        {
-            string nuevoCodigo, nuevoNombre, nuevoDni, nuevaDireccion;
-            string nuevoDepartamento, nuevaProvincia, nuevoDistrito, nuevaUrbanizacion;
-            string nuevoCorreo, nuevoTelefono, nuevaInformacion, nuevaDependencia;
-            string nuevaFormaEntrega = "", nuevaFechaHora;
-            string entradaEntrega, otraForma;
-            int fechaNumero, horaNumero, anioActual, opEntrega;
-            bool valido;
 
-            if (Expedientes.cantidad >= Expedientes.MAXIMO)
+            int cargados, omitidas;
+            Persistencia.Cargar(out cargados, out omitidas);
+            Console.WriteLine("Expedientes cargados desde archivo: " + cargados
+                              + (omitidas > 0 ? " (líneas ignoradas: " + omitidas + ")" : ""));
+
+            try
             {
-                Colores.Error("No se pueden registrar más expedientes.");
-            }
-            else
-            {
-                DateTime ahora = DateTime.Now;
-                fechaNumero = ahora.Year * 10000 + ahora.Month * 100 + ahora.Day;
-                horaNumero = ahora.Hour * 10000 + ahora.Minute * 100 + ahora.Second;
-                anioActual = fechaNumero / 10000;
-                nuevoCodigo = Expedientes.GenerarCodigo(anioActual);
-                Console.WriteLine("");
-                Colores.Titulo("Número de registro: " + nuevoCodigo);
-                Console.WriteLine("");
-                Colores.Titulo("I. Funcionario responsable de entregar la información");
-                Colores.Texto("Erika Julissa Otero Herrera");
-                Console.WriteLine("");
-                Colores.Advertencia("Coloca tu dirección real y tus datos correctos.");
-                Colores.Titulo("II. Datos del solicitante");
-                nuevoNombre = LeerTextoNoVacio("Apellidos y nombres: ");
+                string op;
                 do
                 {
-                    Colores.Texto("Documento de identidad (8 dígitos):");
-                    nuevoDni = Console.ReadLine();
-                    valido = Validaciones.DniValido(nuevoDni);
-                    if (!valido)
+                    Console.WriteLine();
+                    Console.WriteLine("MESA DE PARTES DIGITAL - MUNICIPALIDAD DE COMAS");
+                    Console.WriteLine("1. Presentar una solicitud");
+                    Console.WriteLine("2. Consultar expediente por código");
+                    Console.WriteLine("3. Ver todos mis expedientes por DNI");
+                    Console.WriteLine("4. Listar expedientes ordenados");
+                    Console.WriteLine("5. Salir");
+                    Console.Write("Seleccione una opción: ");
+                    op = Leer();
+                    switch (op)
                     {
-                        Colores.Error("El DNI debe tener exactamente 8 dígitos y no puede ser 00000000.");
+                        case "1": RegistrarSolicitud(); break;
+                        case "2": ConsultarPorCodigo(); break;
+                        case "3": ConsultarPorDni(); break;
+                        case "4": ListarOrdenado(); break;
+                        case "5": Console.WriteLine("Gracias por utilizar la Mesa de Partes Digital."); break;
+                        default: Console.WriteLine("Opción no válida. Seleccione del 1 al 5."); break;
                     }
-                } while (!valido);
-                nuevaDireccion = LeerTextoNoVacio("Av./Calle/Jr./Psj.: ");
-                nuevoDepartamento = LeerTextoNoVacio("Departamento: ");
-                nuevaProvincia = LeerTextoNoVacio("Provincia: ");
-                nuevoDistrito = LeerTextoNoVacio("Distrito: ");
-                nuevaUrbanizacion = LeerTextoNoVacio("Urbanización: ");
-                do
-                {
-                    Colores.Texto("Correo electrónico:");
-                    nuevoCorreo = Console.ReadLine();
-                    valido = Validaciones.CorreoValido(nuevoCorreo);
-                    if (!valido)
-                    {
-                        Colores.Error("El correo debe contener arroba y punto.");
-                    }
-                } while (!valido);
-                do
-                {
-                    Colores.Texto("Teléfono (9 dígitos):");
-                    nuevoTelefono = Console.ReadLine();
-                    valido = Validaciones.TelefonoValido(nuevoTelefono);
-                    if (!valido)
-                    {
-                        Colores.Error("El teléfono debe tener exactamente 9 dígitos y empezar con 9.");
-                    }
-                } while (!valido);
-                Console.WriteLine("");
-                Colores.Titulo("III. Información solicitada");
-                Colores.Texto("Aquí tienes que explicar claramente qué documento o información quieres obtener.");
-                nuevaInformacion = LeerTextoNoVacio("Información solicitada: ");
-                Console.WriteLine("");
-                Colores.Titulo("IV. Dependencia de la cual se requiere la información");
-                Colores.Texto("Selecciona el área municipal que posee o administra el documento que solicitas.");
-                nuevaDependencia = LeerDependencia();
-                Console.WriteLine("");
-                Colores.Titulo("V. Forma de entrega de la información");
-                Colores.Texto("1. Copia simple (reproducción física del documento)");
-                Colores.Texto("2. Disquete (opción que aparece en el formulario impreso)");
-                Colores.Texto("3. CD (si está disponible)");
-                Colores.Texto("4. Correo electrónico");
-                Colores.Texto("5. Otro");
-                do
-                {
-                    Colores.Texto("Seleccione una opción del 1 al 5:");
-                    entradaEntrega = Console.ReadLine();
-                    if (entradaEntrega != "1" && entradaEntrega != "2" && entradaEntrega != "3" && entradaEntrega != "4" && entradaEntrega != "5")
-                    {
-                        Colores.Error("Opción no válida.");
-                    }
-                } while (!(entradaEntrega == "1" || entradaEntrega == "2" || entradaEntrega == "3" || entradaEntrega == "4" || entradaEntrega == "5"));
-                opEntrega = Convert.ToInt32(entradaEntrega);
-                switch (opEntrega)
-                {
-                    case 1:
-                        nuevaFormaEntrega = "Copia simple";
-                        break;
-                    case 2:
-                        nuevaFormaEntrega = "Disquete";
-                        break;
-                    case 3:
-                        nuevaFormaEntrega = "CD";
-                        break;
-                    case 4:
-                        nuevaFormaEntrega = "Correo electrónico";
-                        break;
-                    case 5:
-                        otraForma = LeerTextoNoVacio("Especifique la forma de entrega: ");
-                        nuevaFormaEntrega = "Otro: " + otraForma;
-                        break;
-                }
-                nuevaFechaHora = Expedientes.FormatearFechaHora(fechaNumero, horaNumero);
-                Expedientes.cantidad = Expedientes.cantidad + 1;
-                Expedientes.codigo[Expedientes.cantidad] = nuevoCodigo;
-                Expedientes.nombres[Expedientes.cantidad] = nuevoNombre;
-                Expedientes.dni[Expedientes.cantidad] = nuevoDni;
-                Expedientes.direccion[Expedientes.cantidad] = nuevaDireccion;
-                Expedientes.departamento[Expedientes.cantidad] = nuevoDepartamento;
-                Expedientes.provincia[Expedientes.cantidad] = nuevaProvincia;
-                Expedientes.distrito[Expedientes.cantidad] = nuevoDistrito;
-                Expedientes.urbanizacion[Expedientes.cantidad] = nuevaUrbanizacion;
-                Expedientes.correo[Expedientes.cantidad] = nuevoCorreo;
-                Expedientes.telefono[Expedientes.cantidad] = nuevoTelefono;
-                Expedientes.informacion[Expedientes.cantidad] = nuevaInformacion;
-                Expedientes.dependencia[Expedientes.cantidad] = nuevaDependencia;
-                Expedientes.formaEntrega[Expedientes.cantidad] = nuevaFormaEntrega;
-                Expedientes.fechaHora[Expedientes.cantidad] = nuevaFechaHora;
-                Expedientes.estado[Expedientes.cantidad] = "Pendiente";
-                Persistencia.GuardarExpedientes();
-                Colores.Exito("Datos registrados correctamente.");
-
-                Console.WriteLine("");
-                Colores.Exito("===== CARGO DE RECEPCIÓN =====");
-                Colores.Texto("Número de registro: " + Expedientes.codigo[Expedientes.cantidad]);
-                Colores.Texto("Fecha y hora: " + Expedientes.fechaHora[Expedientes.cantidad]);
-                Colores.Texto("Solicitante: " + Expedientes.nombres[Expedientes.cantidad]);
-                Colores.Texto("DNI: " + Expedientes.dni[Expedientes.cantidad]);
-                Colores.Texto("Información solicitada: " + Expedientes.informacion[Expedientes.cantidad]);
-                Colores.Texto("Estado: " + Expedientes.estado[Expedientes.cantidad]);
-                Colores.Texto("Se enviaría una confirmación a " + Expedientes.correo[Expedientes.cantidad] + ".");
+                } while (op != "5");
+            }
+            catch (EndOfStreamException)
+            {
+                Console.WriteLine("Entrada finalizada.");
             }
         }
-        static void ConsultarExpediente()
-        {
-            string codigoBuscado;
-            int posicion;
-            bool valido;
 
+        private static string Leer()
+        {
+            string s = Console.ReadLine();
+            if (s == null) throw new EndOfStreamException();
+            return s.Trim();
+        }
+
+        private static string LeerTextoNoVacio(string mensaje)
+        {
+            string v;
             do
             {
-                Colores.Texto("Ingrese el código (EXP-AAAA-NNNNN):");
-                codigoBuscado = Console.ReadLine();
-                valido = Validaciones.CodigoValido(codigoBuscado);
-                if (!valido)
-                {
-                    Colores.Error("Formato incorrecto. Ejemplo: EXP-2026-00001.");
-                }
-            } while (!valido);
-            posicion = Busqueda.BusquedaBinaria(codigoBuscado);
-            if (posicion == 0)
-            {
-                Colores.Advertencia("Expediente no encontrado.");
-            }
-            else
-            {
-                Expedientes.MostrarExpediente(posicion);
-            }
+                Console.Write(mensaje);
+                v = Leer();
+                if (!Validaciones.TextoNoVacio(v)) Console.WriteLine("Este campo es obligatorio.");
+            } while (!Validaciones.TextoNoVacio(v));
+            return v;
         }
-        static void VerExpedientesPorDni()
-        {
-            string dniBuscado;
-            int i, encontrados;
-            bool valido;
 
+        private static string LeerDigitos(string mensaje, int n)
+        {
+            string v;
+            bool ok;
             do
             {
-                Colores.Texto("Ingrese su DNI (8 dígitos):");
-                dniBuscado = Console.ReadLine();
-                valido = Validaciones.DniValido(dniBuscado);
-                if (!valido)
-                {
-                    Colores.Error("El DNI debe tener exactamente 8 dígitos y no puede ser 00000000.");
-                }
-            } while (!valido);
-            encontrados = 0;
-            for (i = 1; i <= Expedientes.cantidad; i++)
+                Console.Write(mensaje);
+                v = Leer();
+                ok = Validaciones.EsDigitosExactos(v, n);
+                if (!ok) Console.WriteLine("Debe tener exactamente " + n + " dígitos.");
+            } while (!ok);
+            return v;
+        }
+
+        private static string LeerCorreo()
+        {
+            string v;
+            bool ok;
+            do
             {
-                if (Expedientes.dni[i] == dniBuscado)
-                {
-                    encontrados = encontrados + 1;
-                    Console.WriteLine("");
-                    Colores.Titulo("Expediente " + encontrados);
-                    Expedientes.MostrarExpediente(i);
-                }
+                Console.Write("Correo electrónico: ");
+                v = Leer();
+                ok = Validaciones.CorreoValido(v);
+                if (!ok) Console.WriteLine("Correo no válido (ej.: nombre@dominio.com).");
+            } while (!ok);
+            return v;
+        }
+
+        private static string LeerFormaEntrega()
+        {
+            string[] formas = { "Copia simple", "Disquete", "CD", "Correo electrónico", "Otro" };
+            Console.WriteLine("Forma de entrega:");
+            for (int i = 0; i < formas.Length; i++) Console.WriteLine((i + 1) + ". " + formas[i]);
+            string op;
+            do
+            {
+                Console.Write("Seleccione una opción del 1 al 5: ");
+                op = Leer();
+                if (op != "1" && op != "2" && op != "3" && op != "4" && op != "5")
+                    Console.WriteLine("Opción no válida.");
+            } while (op != "1" && op != "2" && op != "3" && op != "4" && op != "5");
+            int k = int.Parse(op);
+            if (k == 5) return "Otro: " + LeerTextoNoVacio("Especifique la forma de entrega: ");
+            return formas[k - 1];
+        }
+
+        private static void RegistrarSolicitud()
+        {
+            if (Expedientes.Cantidad >= Expedientes.CAPACIDAD)
+            {
+                Console.WriteLine("Capacidad máxima alcanzada (" + Expedientes.CAPACIDAD + " expedientes).");
+                return;
             }
-            if (encontrados == 0)
+            string[] d = new string[Expedientes.NUM_CAMPOS];
+            Console.WriteLine("Funcionario responsable: " + FUNCIONARIO);
+            Console.WriteLine("II. Datos del solicitante");
+            d[Expedientes.NOMBRES] = LeerTextoNoVacio("Apellidos y nombres: ");
+            string dni = LeerDigitos("DNI (8 dígitos): ", 8);
+            List<int> previos = Busqueda.LinealPorDni(dni);
+            if (previos.Count > 0 && !string.Equals(Expedientes.Col[Expedientes.NOMBRES][previos[0]],
+                d[Expedientes.NOMBRES], StringComparison.OrdinalIgnoreCase))
             {
-                Colores.Advertencia("No se encontraron expedientes asociados a ese DNI.");
+                Console.WriteLine("Ese DNI ya está registrado a nombre de: "
+                    + Expedientes.Col[Expedientes.NOMBRES][previos[0]]);
+                Console.WriteLine("Verifique el DNI o el nombre. Registro cancelado.");
+                return;
+            }
+            d[Expedientes.DNI] = dni;
+            d[Expedientes.DIRECCION] = LeerTextoNoVacio("Av./Calle/Jr./Psj.: ");
+            d[Expedientes.DEPARTAMENTO] = LeerTextoNoVacio("Departamento: ");
+            d[Expedientes.PROVINCIA] = LeerTextoNoVacio("Provincia: ");
+            d[Expedientes.DISTRITO] = LeerTextoNoVacio("Distrito: ");
+            d[Expedientes.URBANIZACION] = LeerTextoNoVacio("Urbanización: ");
+            d[Expedientes.CORREO] = LeerCorreo();
+            d[Expedientes.TELEFONO] = LeerDigitos("Teléfono (9 dígitos): ", 9);
+            Console.WriteLine("III. Información solicitada");
+            d[Expedientes.INFORMACION] = LeerTextoNoVacio("Información solicitada: ");
+            Console.WriteLine("IV. Dependencia");
+            d[Expedientes.DEPENDENCIA] = LeerTextoNoVacio("Dependencia: ");
+            Console.WriteLine("V. Entrega");
+            d[Expedientes.FORMA_ENTREGA] = LeerFormaEntrega();
+
+            string codigo = Expedientes.Registrar(d, DateTime.Now);
+            int pos = Expedientes.Cantidad - 1;
+            bool guardado = Persistencia.GuardarUltimo();
+
+            Console.WriteLine();
+            Console.WriteLine("===== CARGO DE RECEPCIÓN =====");
+            Console.WriteLine("Número de registro: " + codigo);
+            Console.WriteLine("Fecha y hora: " + Expedientes.Col[Expedientes.FECHA_HORA][pos]);
+            Console.WriteLine("Solicitante: " + Expedientes.Col[Expedientes.NOMBRES][pos]);
+            Console.WriteLine("Estado: " + Expedientes.Col[Expedientes.ESTADO][pos]);
+            Console.WriteLine("(Simulación) Se enviaría una confirmación a " + Expedientes.Col[Expedientes.CORREO][pos]);
+            if (!guardado) Console.WriteLine("ADVERTENCIA: el expediente quedó solo en memoria.");
+        }
+
+        private static void ConsultarPorCodigo()
+        {
+            string codigo;
+            do
+            {
+                Console.Write("Ingrese el código (EXP-AAAA-NNNNN): ");
+                codigo = Leer().ToUpper();
+                if (!Validaciones.CodigoValido(codigo)) Console.WriteLine("Formato incorrecto. Ejemplo: EXP-2026-00001.");
+            } while (!Validaciones.CodigoValido(codigo));
+
+            int pos = Busqueda.BinariaPorCodigo(codigo);
+            if (pos < 0) Console.WriteLine("Expediente no encontrado.");
+            else MostrarExpediente(pos);
+        }
+
+        private static void ConsultarPorDni()
+        {
+            string dni = LeerDigitos("Ingrese su DNI (8 dígitos): ", 8);
+            List<int> pos = Busqueda.LinealPorDni(dni);
+            if (pos.Count == 0) { Console.WriteLine("No hay expedientes asociados a ese DNI."); return; }
+            Console.WriteLine("Expedientes encontrados: " + pos.Count);
+            for (int i = 0; i < pos.Count; i++) MostrarExpediente(pos[i]);
+        }
+
+        private static void ListarOrdenado()
+        {
+            if (Expedientes.Cantidad == 0) { Console.WriteLine("No hay expedientes registrados."); return; }
+            Console.WriteLine("Ordenar por: 1. Código  2. Fecha y hora  3. Solicitante");
+            Console.Write("Criterio: ");
+            string c = Leer();
+            int campo = c == "2" ? Expedientes.FECHA_HORA : (c == "3" ? Expedientes.NOMBRES : Expedientes.COD);
+            Console.Write("Sentido (A = ascendente, D = descendente): ");
+            bool asc = Leer().ToUpper() != "D";
+
+            int[] orden = Ordenamiento.OrdenarIndices(campo, asc);
+            for (int i = 0; i < orden.Length; i++)
+            {
+                int p = orden[i];
+                Console.WriteLine(Expedientes.Col[Expedientes.COD][p] + " | "
+                    + Expedientes.Col[Expedientes.FECHA_HORA][p] + " | "
+                    + Expedientes.Col[Expedientes.NOMBRES][p] + " | "
+                    + Expedientes.Col[Expedientes.ESTADO][p]);
             }
         }
-        static void ListarOrdenados()
-        {
-            int[] orden = new int[Expedientes.MAXIMO + 1];
-            int i;
 
-            if (Expedientes.cantidad == 0)
-            {
-                Colores.Advertencia("No hay expedientes registrados.");
-            }
-            else
-            {
-                Ordenamiento.OrdenarPorNombres(orden);
-                Console.WriteLine("");
-                Colores.Titulo("EXPEDIENTES ORDENADOS POR APELLIDOS Y NOMBRES");
-                for (i = 1; i <= Expedientes.cantidad; i++)
-                {
-                    Colores.Texto(Expedientes.nombres[orden[i]] + " | " + Expedientes.codigo[orden[i]]
-                        + " | " + Expedientes.fechaHora[orden[i]] + " | " + Expedientes.estado[orden[i]]);
-                }
-            }
+        private static void MostrarExpediente(int pos)
+        {
+            Console.WriteLine("----------------------------------------");
+            for (int k = 0; k < Expedientes.NUM_CAMPOS; k++)
+                Console.WriteLine(Expedientes.Etiquetas[k] + ": " + Expedientes.Col[k][pos]);
         }
     }
 }

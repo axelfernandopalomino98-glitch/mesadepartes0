@@ -1,123 +1,36 @@
-using System;
-using System.Runtime.Remoting.Messaging;
-
-namespace MesaDePartes
+﻿namespace MesaDePartes
 {
     public static class Validaciones
     {
-        public static bool EsDigitosExactos(string texto, int largoEsperado)
+        public static bool TextoNoVacio(string t)
         {
-            bool resultado;
-
-            if (texto.Length == largoEsperado)
-            {
-                resultado = true;
-                foreach (char caracter in texto)
-                {
-                    if (caracter < '0' || caracter > '9')
-                    {
-                        resultado = false;
-                    }
-                }
-            }
-            else
-            {
-                resultado = false;
-            }
-            return resultado;
-        }
-        public static bool DniValido(string texto)
-        {
-            bool resultado;
-            resultado = EsDigitosExactos(texto, 8);
-            if (texto == "00000000")
-            {
-                resultado = false;
-            }
-            return resultado;
+            return !string.IsNullOrWhiteSpace(t);
         }
 
-        public static bool TelefonoValido(string texto)
+        public static bool EsDigitosExactos(string t, int n)
         {
-            bool resultado;
-            resultado = EsDigitosExactos(texto, 9);
-            if (resultado && texto[0] != '9')
+            if (t == null || t.Length != n) return false;
+            for (int i = 0; i < t.Length; i++)
             {
-                resultado = false;
+                if (t[i] < '0' || t[i] > '9') return false;
             }
-            return resultado;
+            return true;
         }
-        public static bool CorreoValido(string texto)
-        {
-            int cantidadArrobas;
-            bool tienePunto;
-            int posicion;
 
-            cantidadArrobas = 0;
-            tienePunto = false;
-            posicion = 0;
-            foreach (char caracter in texto)
-            {
-                if (caracter == '@')
-                {
-                    cantidadArrobas++;
-                    if (posicion == 0)
-                    {
-                        return false; 
-                    }
-                }
-                if (caracter == '.' && cantidadArrobas == 1)
-                {
-                    tienePunto = true;
-                }
-                posicion++;
-            }
-            return cantidadArrobas == 1 && tienePunto;
+        public static bool CorreoValido(string t)
+        {
+            if (string.IsNullOrWhiteSpace(t) || t.Contains(" ")) return false;
+            int arroba = t.IndexOf('@');
+            if (arroba < 1 || arroba != t.LastIndexOf('@')) return false;
+            int punto = t.LastIndexOf('.');
+            return punto > arroba + 1 && punto < t.Length - 1;
         }
-        public static int ContarArrobas(string texto)
-        {
-            int cantidad;
 
-            cantidad = 0;
-            foreach (char caracter in texto)
-            {
-                if (caracter == '@')
-                {
-                    cantidad++;
-                }
-            }
-            return cantidad;
-        }
-        public static bool CodigoValido(string texto)
+        public static bool CodigoValido(string t)
         {
-            bool resultado;
-            string anio, numero;
-
-            resultado = false;
-            if (texto.Length == 14)
-            {
-                if (texto.Substring(0, 3) == "EXP" && texto[3] == '-' && texto[8] == '-')
-                {
-                    resultado = true;
-                    anio = texto.Substring(4, 4);
-                    numero = texto.Substring(9, 5);
-                    foreach (char caracter in anio)
-                    {
-                        if (caracter < '0' || caracter > '9')
-                        {
-                            resultado = false;
-                        }
-                    }
-                    foreach (char caracter in numero)
-                    {
-                        if (caracter < '0' || caracter > '9')
-                        {
-                            resultado = false;
-                        }
-                    }
-                }
-            }
-            return resultado;
+            if (t == null || t.Length != 14) return false;
+            if (!t.StartsWith("EXP-") || t[8] != '-') return false;
+            return EsDigitosExactos(t.Substring(4, 4), 4) && EsDigitosExactos(t.Substring(9, 5), 5);
         }
     }
 }

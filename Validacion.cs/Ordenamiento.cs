@@ -1,28 +1,40 @@
-using System;
+﻿using System;
 
 namespace MesaDePartes
 {
     public static class Ordenamiento
     {
-        public static void OrdenarPorNombres(int[] orden)
+        public static int[] OrdenarIndices(int campo, bool ascendente)
         {
-            int i, j, auxiliar;
-            for (i = 1; i <= Expedientes.cantidad; i++)
+            int n = Expedientes.Cantidad;
+            int[] idx = new int[n];
+            for (int i = 0; i < n; i++) idx[i] = i;
+
+            for (int i = 0; i < n - 1; i++)
             {
-                orden[i] = i;
-            }
-            for (i = 1; i <= Expedientes.cantidad - 1; i++)
-            {
-                for (j = 1; j <= Expedientes.cantidad - i; j++)
+                int sel = i;
+                for (int j = i + 1; j < n; j++)
                 {
-                    if (string.Compare(Expedientes.nombres[orden[j]], Expedientes.nombres[orden[j + 1]], StringComparison.OrdinalIgnoreCase) > 0)
-                    {
-                        auxiliar = orden[j];
-                        orden[j] = orden[j + 1];
-                        orden[j + 1] = auxiliar;
-                    }
+                    if (Precede(idx[j], idx[sel], campo, ascendente)) sel = j;
+                }
+                if (sel != i)
+                {
+                    int tmp = idx[i];
+                    idx[i] = idx[sel];
+                    idx[sel] = tmp;
                 }
             }
+            return idx;
+        }
+
+        private static bool Precede(int a, int b, int campo, bool ascendente)
+        {
+            int c = string.Compare(Expedientes.Col[campo][a], Expedientes.Col[campo][b], StringComparison.OrdinalIgnoreCase);
+            if (c == 0)
+            {
+                c = string.CompareOrdinal(Expedientes.Col[Expedientes.COD][a], Expedientes.Col[Expedientes.COD][b]);
+            }
+            return ascendente ? c < 0 : c > 0;
         }
     }
 }

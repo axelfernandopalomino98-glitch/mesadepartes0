@@ -59,7 +59,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Busqueda.cs" />
-    <Compile Include="Colores.cs" />
     <Compile Include="Expedientes.cs" />
     <Compile Include="Ordenamiento.cs" />
     <Compile Include="Persistencia.cs" />
@@ -70,6 +69,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
+    <Compile Include="Pruebas.cs" />
     <Compile Include="Validaciones.cs" />
   </ItemGroup>
   <ItemGroup>
