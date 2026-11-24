@@ -119,19 +119,6 @@ namespace MesaDePartes
             }
             return resultado;
         }
-        public static int ContarPorDni(string dniBuscado)
-        {
-            int i, total = 0;
-
-            for (i = 1;  i <= cantidad; i++)
-            {
-                if (dni[i] == dniBuscado)
-                    {
-                    total++;
-                    }
-            }
-            return total;
-        }
         public static bool MismoNombre(string nombreA, string nombreB)
         {
             return string.Equals(nombreA.Trim(), nombreB.Trim(), StringComparison.OrdinalIgnoreCase);
