@@ -12,7 +12,7 @@ namespace MesaDePartes
     //   Exito        = verde (todo salió bien)
     public static class Colores
     {
-        
+        // Función SIN retorno con dos parámetros: el mensaje y el color. Las demás la reutilizan.
         static void Escribir(string mensaje, ConsoleColor color)
         {
             Console.ForegroundColor = color;
