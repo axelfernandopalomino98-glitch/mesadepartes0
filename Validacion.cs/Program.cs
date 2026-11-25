@@ -182,17 +182,15 @@ namespace MesaDePartes
                 Console.WriteLine("");
                 Colores.Advertencia("Coloca tu dirección real y tus datos correctos.");
                 Colores.Titulo("II. Datos del solicitante");
-                nuevoNombre = LeerTextoNoVacio("Apellidos y nombres: ");
                 do
                 {
-                    Colores.Texto("Documento de identidad (8 dígitos):");
-                    nuevoDni = Console.ReadLine();
-                    valido = Validaciones.DniValido(nuevoDni);
-                    if (!valido)
+                    nuevoNombre = LeerTextoNoVacio("Apellidos y nombres: ");
+                    do
                     {
                         Console.WriteLine("El DNI debe tener exactamente 8 dígitos y no puede ser 00000000.");
                     }
-                } while (!valido);
+                } while (!nombreCoincide);
+
                 nuevaDireccion = LeerTextoNoVacio("Av./Calle/Jr./Psj.: ");
                 nuevoDepartamento = LeerTextoNoVacio("Departamento: ");
                 nuevaProvincia = LeerTextoNoVacio("Provincia: ");
