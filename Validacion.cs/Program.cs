@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Security.Cryptography;
 
 namespace MesaDePartes
 {
@@ -123,35 +124,48 @@ namespace MesaDePartes
         // Las dependencias están en un ARREGLO; la opción elegida menos 1 es su posición en el arreglo.
         static string LeerDependencia()
         {
-            string[] dependencias = {
-                "Oficina de Atención al Ciudadano, Trámite Documentario y Archivo",
-                "Gerencia de Administración Tributaria",
-                "Gerencia de Gestión Territorial y Desarrollo Económico",
-                "Subgerencia de Obras Privadas y Catastro",
-                "Subgerencia de Gestión del Riesgo de Desastres"
-            };
-            int i, opcion;
+            int op;
+            string dependencia = "";
 
-            for (i = 0; i < dependencias.Length; i++)
-            {
-                Colores.Texto((i + 1) + ". " + dependencias[i]);
-            }
             do
             {
-                Colores.Texto("Seleccione una opción del 1 al 5:");
-                if (!int.TryParse(Console.ReadLine(), out opcion))
+                Console.WriteLine("");
+                Colores.Titulo("MESA DE PARTES DIGITAL - MUNICIPALIDAD DE COMAS");
+                Colores.Texto("1. Oficina de Atencion al Ciudadano, Trámite Documetario y Archivo");
+                Colores.Texto("2. Gerencia de Administración Tributaria");
+                Colores.Texto("3. Gerencia de Gestion Territorial y Desarrollo Ecónomico");
+                Colores.Texto("4. Subgerencia de Obras Privadas y Catastro");
+                Colores.Texto("5. Subgerencia de Gestión del Riesgo de Desastres");
+                Colores.Texto("Seleccione una opción:");
+                if (!int.TryParse(Console.ReadLine(), out op))
                 {
-                    opcion = 0;
+                    op = 0;
                 }
-                if (opcion < 1 || opcion > 5)
+                switch (op)
                 {
-                    Colores.Error("Opción no válida.");
+                    case 1:
+                        dependencia = "Oficina de Atencion al Ciudadano, Trámite Documetario y Archivo";
+                        break;
+                    case 2:
+                        dependencia = "Gerencia de Administración Tributaria";
+                        break;
+                    case 3:
+                        dependencia = "Gerencia de Gestion Territorial y Desarrollo Ecónomico";
+                        break;
+                    case 4:
+                        dependencia = "Subgerencia de Obras Privadas y Catastro";
+                        break;
+                    case 5:
+                        dependencia = "Subgerencia de Gestión del Riesgo de Desastres";
+                        break;
+                    default:
+                        Colores.Error("Opcion no válida, seleccione del 1 al 5.");
+                        break;
                 }
-            } while (opcion < 1 || opcion > 5);
-            return dependencias[opcion - 1];
+            } while (op < 1 || op > 5);
+            return dependencia;
         }
 
-        // Pide los datos, los valida, los guarda en los arreglos paralelos y en el archivo.
         static void RegistrarSolicitud()
         {
             string nuevoCodigo, nuevoNombre, nuevoDni, nuevaDireccion;
@@ -343,6 +357,7 @@ namespace MesaDePartes
                 }
             } while (!valido);
             encontrados = 0;
+            Colores.Exito("Total de expedientes con este DNI: " + Expedientes.ContarPorDni(dniBuscado));
             for (i = 1; i <= Expedientes.cantidad; i++)
             {
                 if (Expedientes.dni[i] == dniBuscado)

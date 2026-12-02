@@ -55,34 +55,36 @@ namespace MesaDePartes
             string[] lineas;
             string[] partes;
 
-            if (File.Exists(ARCHIVO))
+            string[] lineas = File.ReadAllLines(ARCHIVO);
+            if (lineas.Length > 0 && Array.Exists(lineas, linea => linea.Contains("|")))
+
+            for (int inicio = 0; inicio + CAMPOS_POR_EXPEDIENTE <= lineas.Length && Expedientes.cantidad < Expedientes.MAXIMO; inicio += CAMPOS_POR_EXPEDIENTE)
             {
-                lineas = File.ReadAllLines(ARCHIVO);
-                foreach (string linea in lineas)
-                {
-                    // Split separa la línea en pedazos cada vez que encuentra el símbolo |
-                    partes = linea.Split('|');
-                    if (partes.Length == 15 && Expedientes.cantidad < Expedientes.MAXIMO)
-                    {
-                        Expedientes.cantidad = Expedientes.cantidad + 1;
-                        Expedientes.codigo[Expedientes.cantidad] = partes[0];
-                        Expedientes.nombres[Expedientes.cantidad] = partes[1];
-                        Expedientes.dni[Expedientes.cantidad] = partes[2];
-                        Expedientes.direccion[Expedientes.cantidad] = partes[3];
-                        Expedientes.departamento[Expedientes.cantidad] = partes[4];
-                        Expedientes.provincia[Expedientes.cantidad] = partes[5];
-                        Expedientes.distrito[Expedientes.cantidad] = partes[6];
-                        Expedientes.urbanizacion[Expedientes.cantidad] = partes[7];
-                        Expedientes.correo[Expedientes.cantidad] = partes[8];
-                        Expedientes.telefono[Expedientes.cantidad] = partes[9];
-                        Expedientes.informacion[Expedientes.cantidad] = partes[10];
-                        Expedientes.dependencia[Expedientes.cantidad] = partes[11];
-                        Expedientes.formaEntrega[Expedientes.cantidad] = partes[12];
-                        Expedientes.fechaHora[Expedientes.cantidad] = partes[13];
-                        Expedientes.estado[Expedientes.cantidad] = partes[14];
-                    }
-                }
+                string[] partes = new string[CAMPOS_POR_EXPEDIENTE];
+                Array.Copy(lineas, inicio, partes, 0, CAMPOS_POR_EXPEDIENTE);
+                CargarExpediente(partes);
             }
+        }
+
+        static void CargarExpediente(string[] partes)
+        {
+            Expedientes.cantidad++;
+            int i = Expedientes.cantidad;
+            Expedientes.codigo[i] = partes[0];
+            Expedientes.nombres[i] = partes[1];
+            Expedientes.dni[i] = partes[2];
+            Expedientes.direccion[i] = partes[3];
+            Expedientes.departamento[i] = partes[4];
+            Expedientes.provincia[i] = partes[5];
+            Expedientes.distrito[i] = partes[6];
+            Expedientes.urbanizacion[i] = partes[7];
+            Expedientes.correo[i] = partes[8];
+            Expedientes.telefono[i] = partes[9];
+            Expedientes.informacion[i] = partes[10];
+            Expedientes.dependencia[i] = partes[11];
+            Expedientes.formaEntrega[i] = partes[12];
+            Expedientes.fechaHora[i] = partes[13];
+            Expedientes.estado[i] = partes[14];
         }
     }
 }
